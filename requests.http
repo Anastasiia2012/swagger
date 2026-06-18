@@ -1,0 +1,113 @@
+### Announcements Board API — REST Client Test Requests
+### VS Code extension required: REST Client (humao.rest-client)
+
+@baseUrl = http://localhost:3000
+
+# ─── 1. GET all (no params) ────────────────────────────────────────────────────
+### 1. Get all announcements — newest first, page 1
+GET {{baseUrl}}/announcements
+Accept: application/json
+
+###
+
+# ─── 2. GET with search ────────────────────────────────────────────────────────
+### 2. Search by title (case-insensitive)
+GET {{baseUrl}}/announcements?search=ноутбук
+Accept: application/json
+
+###
+
+# ─── 3. GET with sort + pagination ────────────────────────────────────────────
+### 3. Sort oldest first, page 2
+GET {{baseUrl}}/announcements?sort=oldest&page=2
+Accept: application/json
+
+###
+
+# ─── 4. GET /:id — exists ─────────────────────────────────────────────────────
+### 4. Get announcement by existing ID
+GET {{baseUrl}}/announcements/1
+Accept: application/json
+
+###
+
+# ─── 5. GET /:id — not found → 404 ────────────────────────────────────────────
+### 5. Get announcement by non-existing ID (expect 404)
+GET {{baseUrl}}/announcements/99999
+Accept: application/json
+
+###
+
+# ─── 6. POST — valid data → 201 ───────────────────────────────────────────────
+### 6. Create a new announcement (valid data)
+POST {{baseUrl}}/announcements
+Content-Type: application/json
+
+{
+  "title": "Продам ноутбук ASUS VivoBook",
+  "description": "Відмінний стан, 16GB RAM, SSD 512GB, використовувався рік",
+  "price": 18000,
+  "category": "sale",
+  "contactInfo": "0991234567"
+}
+
+###
+
+# ─── 7. POST — invalid data → 400 ─────────────────────────────────────────────
+### 7. Create with invalid data (expect 400 validation error)
+POST {{baseUrl}}/announcements
+Content-Type: application/json
+
+{
+  "title": "Hi",
+  "description": "short",
+  "price": -100,
+  "category": "invalid",
+  "contactInfo": "me"
+}
+
+###
+
+# ─── 8. PATCH — partial update ────────────────────────────────────────────────
+### 8. Update only price and title (partial update)
+PATCH {{baseUrl}}/announcements/1
+Content-Type: application/json
+
+{
+  "price": 15000,
+  "title": "Продам ноутбук ASUS VivoBook (торг)"
+}
+
+###
+
+# ─── 9. PATCH — not found → 404 ───────────────────────────────────────────────
+### 9. Update non-existing announcement (expect 404)
+PATCH {{baseUrl}}/announcements/99999
+Content-Type: application/json
+
+{
+  "price": 9999
+}
+
+###
+
+# ─── 10. PATCH — empty body → 400 ─────────────────────────────────────────────
+### 10. Update with empty body (expect 400 — at least one field required)
+PATCH {{baseUrl}}/announcements/1
+Content-Type: application/json
+
+{}
+
+###
+
+# ─── 11. DELETE — exists → 204 ────────────────────────────────────────────────
+### 11. Delete existing announcement (expect 204 No Content)
+DELETE {{baseUrl}}/announcements/1
+
+###
+
+# ─── 12. DELETE — not found → 404 ─────────────────────────────────────────────
+### 12. Delete non-existing announcement (expect 404)
+DELETE {{baseUrl}}/announcements/99999
+
+###
